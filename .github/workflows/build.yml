@@ -40,10 +40,20 @@ jobs:
         shell: msys2 {0}
         run: cmake --build build --parallel
 
+      - name: Copy MinGW runtime DLLs
+        if: ${{ !matrix.portable }}
+        shell: msys2 {0}
+        run: cp /mingw64/bin/{libgcc_s_seh-1,libstdc++-6,libwinpthread-1}.dll build/
+
       - uses: actions/upload-artifact@v4
         with:
           name: windows${{ matrix.portable && '-portable' || '' }}
-          path: build/ADOCAV*.exe
+          if-no-files-found: error
+          path: |
+            build/ADOCAV*.exe
+            build/*.dll
+            build/shaders/*.spv
+            build/assets/
 
   linux:
     strategy:
@@ -72,4 +82,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: linux${{ matrix.portable && '-portable' || '' }}
-          path: build/ADOCAV*
+          if-no-files-found: error
+          path: |
+            build/ADOCAV*
+            build/shaders/*.spv
+            build/assets/
